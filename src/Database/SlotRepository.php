@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace VenueFlow\Core\Database;
 
-final class SlotRepository
+final class SlotRepository implements SlotRepositoryInterface
 {
     private function table(): string
     {

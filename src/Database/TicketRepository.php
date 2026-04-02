@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace VenueFlow\Core\Database;
 
-final class TicketRepository
+final class TicketRepository implements TicketRepositoryInterface
 {
     private function table(): string
     {
