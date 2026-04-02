@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace VenueFlow\Core\Database;
 
-final class ResourceRepository
+final class ResourceRepository implements ResourceRepositoryInterface
 {
     private function table(): string
     {
