@@ -19,4 +19,10 @@ interface ResourceRepositoryInterface
     public function delete(int $resourceId): void;
 
     public function countSlots(int $resourceId): int;
+
+    public function findByProductId(int $productId): ?object;
+
+    public function insertForProduct(int $productId, string $name): int;
+
+    public function updateConfig(int $resourceId, array $config): void;
 }
