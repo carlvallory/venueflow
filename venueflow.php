@@ -35,6 +35,7 @@ use VenueFlow\Core\Bridge\OrderSubscriber;
 use VenueFlow\Core\Bridge\ProductTab;
 use VenueFlow\Core\Rest\CheckinController;
 use VenueFlow\Core\Rest\AvailabilityController;
+use VenueFlow\Core\Rest\AdminSlotController;
 
 function venueflow_boot(): Container
 {
@@ -66,6 +67,11 @@ function venueflow_boot(): Container
         $c->get(InventoryProvider::class),
     ));
 
+    $container->set(AdminSlotController::class, fn (Container $c) => new AdminSlotController(
+        $c->get(SlotRepository::class),
+        $c->get(ResourceRepository::class),
+    ));
+
     return $container;
 }
 
@@ -81,6 +87,7 @@ function venueflow_init(): void
     add_action('rest_api_init', function () use ($container) {
         $container->get(CheckinController::class)->register();
         $container->get(AvailabilityController::class)->register();
+        $container->get(AdminSlotController::class)->register();
     });
 }
 
