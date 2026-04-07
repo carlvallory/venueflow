@@ -35,8 +35,6 @@ use VenueFlow\Core\Bridge\OrderSubscriber;
 use VenueFlow\Core\Bridge\ProductTab;
 use VenueFlow\Core\Rest\CheckinController;
 use VenueFlow\Core\Rest\AvailabilityController;
-use VenueFlow\Core\Admin\ResourceListPage;
-use VenueFlow\Core\Admin\ResourceEditPage;
 
 function venueflow_boot(): Container
 {
@@ -68,14 +66,6 @@ function venueflow_boot(): Container
         $c->get(InventoryProvider::class),
     ));
 
-    $container->set(ResourceListPage::class, fn (Container $c) => new ResourceListPage(
-        $c->get(ResourceRepository::class),
-    ));
-
-    $container->set(ResourceEditPage::class, fn (Container $c) => new ResourceEditPage(
-        $c->get(ResourceRepository::class),
-    ));
-
     return $container;
 }
 
@@ -92,10 +82,6 @@ function venueflow_init(): void
         $container->get(CheckinController::class)->register();
         $container->get(AvailabilityController::class)->register();
     });
-
-    // Register Admin pages
-    $container->get(ResourceListPage::class)->register();
-    $container->get(ResourceEditPage::class)->register();
 }
 
 // Declare HPOS compatibility
