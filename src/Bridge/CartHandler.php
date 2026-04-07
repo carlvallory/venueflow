@@ -16,10 +16,10 @@ final class CartHandler
 
     public function register(): void
     {
-        add_filter('woocommerce_add_to_cart_validation', [$this, 'validateAddToCart']);
-        add_filter('woocommerce_add_cart_item_data', [$this, 'addCartItemData']);
-        add_filter('woocommerce_get_item_data', [$this, 'displayCartItemData']);
-        add_action('woocommerce_checkout_create_order_line_item', [$this, 'addOrderItemMeta']);
+        add_filter('woocommerce_add_to_cart_validation', [$this, 'validateAddToCart'], 10, 3);
+        add_filter('woocommerce_add_cart_item_data',     [$this, 'addCartItemData'],    10, 2);
+        add_filter('woocommerce_get_item_data',          [$this, 'displayCartItemData'], 10, 2);
+        add_action('woocommerce_checkout_create_order_line_item', [$this, 'addOrderItemMeta'], 10, 4);
     }
 
     public function validateAddToCart(bool $passed, int $productId, int $quantity): bool
@@ -27,8 +27,6 @@ final class CartHandler
         if (!$passed) {
             return false;
         }
-
-        wc_get_product($productId);
 
         $resource = $this->resources->findByProductId($productId);
         if (!$resource || $resource->status !== 'active') {
@@ -41,7 +39,7 @@ final class CartHandler
 
         if ($slotId === 0) {
             wc_add_notice(
-                'Please select a date and time before adding to cart.',
+                __('Please select a date and time before adding to cart.', 'venueflow'),
                 'error'
             );
             return false;
@@ -50,7 +48,7 @@ final class CartHandler
         $remaining = $this->slots->remaining($slotId);
         if ($remaining < $quantity) {
             wc_add_notice(
-                sprintf('Only %d spots remaining for the selected time slot.', $remaining),
+                sprintf(__('Only %d spots remaining for the selected time slot.', 'venueflow'), $remaining),
                 'error'
             );
             return false;

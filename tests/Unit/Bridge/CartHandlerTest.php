@@ -37,19 +37,19 @@ final class CartHandlerTest extends TestCase
     {
         Monkey\Filters\expectAdded('woocommerce_add_to_cart_validation')
             ->once()
-            ->with([$this->handler, 'validateAddToCart']);
+            ->with([$this->handler, 'validateAddToCart'], 10, 3);
 
         Monkey\Filters\expectAdded('woocommerce_add_cart_item_data')
             ->once()
-            ->with([$this->handler, 'addCartItemData']);
+            ->with([$this->handler, 'addCartItemData'], 10, 2);
 
         Monkey\Filters\expectAdded('woocommerce_get_item_data')
             ->once()
-            ->with([$this->handler, 'displayCartItemData']);
+            ->with([$this->handler, 'displayCartItemData'], 10, 2);
 
         Monkey\Actions\expectAdded('woocommerce_checkout_create_order_line_item')
             ->once()
-            ->with([$this->handler, 'addOrderItemMeta']);
+            ->with([$this->handler, 'addOrderItemMeta'], 10, 4);
 
         $this->handler->register();
 
@@ -60,19 +60,12 @@ final class CartHandlerTest extends TestCase
     {
         $_POST = []; // no slot_id
 
-        $product = new class {
-            public function get_meta(string $key): string { return '7'; }
-        };
-
-        Monkey\Functions\expect('wc_get_product')
-            ->once()
-            ->with(42)
-            ->andReturn($product);
-
         $this->resources->shouldReceive('findByProductId')
             ->once()
             ->with(42)
             ->andReturn((object) ['resource_id' => 7, 'status' => 'active']);
+
+        Monkey\Functions\expect('__')->andReturnFirstArg();
 
         Monkey\Functions\expect('wc_add_notice')
             ->once();
@@ -84,15 +77,6 @@ final class CartHandlerTest extends TestCase
 
     public function test_validate_passes_for_non_vf_product(): void
     {
-        $product = new class {
-            public function get_meta(string $key): string { return ''; }
-        };
-
-        Monkey\Functions\expect('wc_get_product')
-            ->once()
-            ->with(42)
-            ->andReturn($product);
-
         $this->resources->shouldReceive('findByProductId')
             ->once()
             ->with(42)
@@ -106,15 +90,6 @@ final class CartHandlerTest extends TestCase
     public function test_validate_passes_with_valid_slot(): void
     {
         $_POST['_venueflow_slot_id'] = '5';
-
-        $product = new class {
-            public function get_meta(string $key): string { return '7'; }
-        };
-
-        Monkey\Functions\expect('wc_get_product')
-            ->once()
-            ->with(42)
-            ->andReturn($product);
 
         Monkey\Functions\expect('absint')
             ->once()
