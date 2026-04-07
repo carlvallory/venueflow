@@ -31,6 +31,7 @@ use VenueFlow\Core\Database\SlotRepository;
 use VenueFlow\Core\Database\TicketRepository;
 use VenueFlow\Core\Domain\InventoryProvider;
 use VenueFlow\Core\Domain\SqlInventoryManager;
+use VenueFlow\Core\Bridge\CartHandler;
 use VenueFlow\Core\Bridge\OrderSubscriber;
 use VenueFlow\Core\Bridge\ProductTab;
 use VenueFlow\Core\Rest\CheckinController;
@@ -72,6 +73,11 @@ function venueflow_boot(): Container
         $c->get(ResourceRepository::class),
     ));
 
+    $container->set(CartHandler::class, fn (Container $c) => new CartHandler(
+        $c->get(SlotRepository::class),
+        $c->get(ResourceRepository::class),
+    ));
+
     return $container;
 }
 
@@ -82,6 +88,7 @@ function venueflow_init(): void
     // Register WC Bridge hooks
     $container->get(OrderSubscriber::class)->register();
     $container->get(ProductTab::class)->register();
+    $container->get(CartHandler::class)->register();
 
     // Register REST API
     add_action('rest_api_init', function () use ($container) {
