@@ -76,7 +76,7 @@ final class AdminSlotControllerTest extends TestCase
             }
         };
 
-        Monkey\Functions\expect('absint')->once()->with(1)->andReturn(1);
+        Monkey\Functions\expect('absint')->andReturnFirstArg();
         Monkey\Functions\expect('sanitize_text_field')->andReturnFirstArg();
 
         $this->slots->shouldReceive('insert')
@@ -148,7 +148,7 @@ final class AdminSlotControllerTest extends TestCase
             }
         };
 
-        Monkey\Functions\expect('absint')->once()->with(5)->andReturn(5);
+        Monkey\Functions\expect('absint')->andReturnFirstArg();
         Monkey\Functions\expect('sanitize_text_field')->andReturnFirstArg();
 
         $this->slots->shouldReceive('find')
@@ -170,6 +170,35 @@ final class AdminSlotControllerTest extends TestCase
         $result = $this->controller->updateSlot($request);
 
         $this->assertSame(5, $result->slot_id);
+    }
+
+    public function test_update_slot_returns_404_when_not_found(): void
+    {
+        $request = new class {
+            public function get_param(string $key): mixed {
+                return match ($key) {
+                    'slot_id' => 999,
+                    default => null,
+                };
+            }
+            public function get_json_params(): array {
+                return ['max_capacity' => 50];
+            }
+        };
+
+        Monkey\Functions\expect('absint')->andReturnFirstArg();
+
+        $this->slots->shouldReceive('find')
+            ->once()
+            ->with(999)
+            ->andReturn(null);
+
+        $this->slots->shouldNotReceive('update');
+
+        $result = $this->controller->updateSlot($request);
+
+        $this->assertInstanceOf(\WP_Error::class, $result);
+        $this->assertSame('not_found', $result->get_error_code());
     }
 
     public function test_delete_slot_with_bookings_returns_409(): void
@@ -236,7 +265,7 @@ final class AdminSlotControllerTest extends TestCase
             }
         };
 
-        Monkey\Functions\expect('absint')->once()->with(7)->andReturn(7);
+        Monkey\Functions\expect('absint')->andReturnFirstArg();
         Monkey\Functions\expect('sanitize_text_field')->andReturnFirstArg();
 
         $this->resources->shouldReceive('updateConfig')

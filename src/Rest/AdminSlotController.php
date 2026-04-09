@@ -86,7 +86,7 @@ final class AdminSlotController
             'event_date'   => sanitize_text_field($params['event_date'] ?? ''),
             'start_time'   => sanitize_text_field($params['start_time'] ?? ''),
             'end_time'     => sanitize_text_field($params['end_time'] ?? ''),
-            'max_capacity' => (int) ($params['max_capacity'] ?? 60),
+            'max_capacity' => absint($params['max_capacity'] ?? 60),
             'label'        => sanitize_text_field($params['label'] ?? ''),
         ]);
 
@@ -128,9 +128,14 @@ final class AdminSlotController
         return ['created' => $created];
     }
 
-    public function updateSlot(object $request): object
+    public function updateSlot(object $request): \stdClass|\WP_Error
     {
         $slotId = absint($request->get_param('slot_id'));
+
+        if (!$this->slots->find($slotId)) {
+            return new \WP_Error('not_found', 'Slot not found.', ['status' => 404]);
+        }
+
         $params = $request->get_json_params();
 
         $allowed = ['max_capacity', 'status', 'start_time', 'end_time', 'label'];
@@ -138,12 +143,11 @@ final class AdminSlotController
         foreach ($allowed as $key) {
             if (array_key_exists($key, $params)) {
                 $data[$key] = $key === 'max_capacity'
-                    ? (int) $params[$key]
+                    ? absint($params[$key])
                     : sanitize_text_field($params[$key]);
             }
         }
 
-        $this->slots->find($slotId); // existence check
         $this->slots->update($slotId, $data);
 
         return $this->slots->find($slotId);
@@ -200,7 +204,7 @@ final class AdminSlotController
         $config = [
             'selector_type'          => sanitize_text_field($params['selector_type'] ?? 'calendar'),
             'show_availability'      => empty($params['show_availability']) ? 0 : 1,
-            'availability_threshold' => (int) ($params['availability_threshold'] ?? 5),
+            'availability_threshold' => absint($params['availability_threshold'] ?? 5),
         ];
 
         $this->resources->updateConfig($resourceId, $config);
