@@ -37,6 +37,7 @@ use VenueFlow\Core\Bridge\ProductTab;
 use VenueFlow\Core\Rest\CheckinController;
 use VenueFlow\Core\Rest\AvailabilityController;
 use VenueFlow\Core\Rest\AdminSlotController;
+use VenueFlow\Core\Frontend\SlotSelectorRenderer;
 
 function venueflow_boot(): Container
 {
@@ -78,6 +79,11 @@ function venueflow_boot(): Container
         $c->get(ResourceRepository::class),
     ));
 
+    $container->set(SlotSelectorRenderer::class, fn (Container $c) => new SlotSelectorRenderer(
+        $c->get(ResourceRepository::class),
+        $c->get(SlotRepository::class),
+    ));
+
     return $container;
 }
 
@@ -89,6 +95,7 @@ function venueflow_init(): void
     $container->get(OrderSubscriber::class)->register();
     $container->get(ProductTab::class)->register();
     $container->get(CartHandler::class)->register();
+    $container->get(SlotSelectorRenderer::class)->register();
 
     // Register REST API
     add_action('rest_api_init', function () use ($container) {
