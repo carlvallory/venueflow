@@ -93,7 +93,7 @@ final class AdminSlotController
         return $this->slots->find($slotId);
     }
 
-    public function bulkGenerate(object $request): array
+    public function bulkGenerate(object $request): array|\WP_Error
     {
         $params = $request->get_json_params();
 
@@ -104,9 +104,20 @@ final class AdminSlotController
         $times       = $params['times'] ?? [];
         $maxCapacity = absint($params['max_capacity'] ?? 60);
 
-        $created = 0;
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo)) {
+            return new \WP_Error('invalid_dates', 'date_from and date_to must be YYYY-MM-DD.', ['status' => 400]);
+        }
+
         $current = new \DateTimeImmutable($dateFrom);
         $end     = new \DateTimeImmutable($dateTo);
+
+        if ($current > $end) {
+            return new \WP_Error('invalid_range', 'date_from must be before or equal to date_to.', ['status' => 400]);
+        }
+
+        if ($current->diff($end)->days > 365) {
+            return new \WP_Error('range_too_large', 'Date range cannot exceed 365 days.', ['status' => 400]);
+        }
 
         while ($current <= $end) {
             $dayOfWeek = (int) $current->format('N'); // 1=Mon, 7=Sun

@@ -72,8 +72,9 @@ store('venueflow', {
                 const from = `${newYear}-${mm}-01`;
                 const to = `${newYear}-${mm}-${String(lastDay).padStart(2, '0')}`;
 
+                const apiRoot = window.venueflowSettings?.apiRoot ?? '/wp-json/venueflow/v1';
                 const response = await fetch(
-                    `/wp-json/venueflow/v1/availability/${state.resourceId}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+                    `${apiRoot}/availability/${state.resourceId}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
                 );
                 const slots = await response.json();
 

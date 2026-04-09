@@ -146,5 +146,14 @@ final class SlotSelectorRenderer
             [],
             $asset['version'] ?? VENUEFLOW_VERSION
         );
+
+        wp_add_inline_script(
+            'venueflow-slot-selector',
+            'window.venueflowSettings = ' . wp_json_encode([
+                'apiRoot' => esc_url_raw(rest_url('venueflow/v1')),
+                'nonce'   => wp_create_nonce('wp_rest'),
+            ]) . ';',
+            'before'
+        );
     }
 }
