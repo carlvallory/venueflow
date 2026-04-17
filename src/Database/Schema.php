@@ -16,14 +16,19 @@ final class Schema
         $sql = "
 CREATE TABLE {$prefix}vf_resources (
     resource_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    product_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
     name VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL,
     description TEXT NULL,
+    selector_type ENUM('calendar','dropdown') NOT NULL DEFAULT 'calendar',
+    show_availability TINYINT(1) NOT NULL DEFAULT 1,
+    availability_threshold INT UNSIGNED NOT NULL DEFAULT 5,
     status ENUM('active','inactive') NOT NULL DEFAULT 'active',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY  (resource_id),
-    UNIQUE KEY slug (slug)
+    UNIQUE KEY slug (slug),
+    UNIQUE KEY product_id (product_id)
 ) {$charset};
 
 CREATE TABLE {$prefix}vf_slots (

@@ -1,0 +1,26 @@
+.venueflow-slot-manager {
+  padding: 12px;
+
+  .venueflow-section {
+    margin-bottom: 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .venueflow-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .venueflow-config-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+}

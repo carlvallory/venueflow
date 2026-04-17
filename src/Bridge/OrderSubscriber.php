@@ -74,11 +74,32 @@ final class OrderSubscriber
             $slotId = $item->get_meta('_venueflow_slot_id');
             if (empty($slotId)) { continue; }
 
-            $uuids = $this->inventory->reserve((int) $slotId, $item->get_quantity(), [
-                'order_id' => $order->get_id(),
-                'order_item_id' => $item->get_id(),
-                'product_id' => $productId,
-            ]);
+            try {
+                $uuids = $this->inventory->reserve((int) $slotId, $item->get_quantity(), [
+                    'order_id'      => $order->get_id(),
+                    'order_item_id' => $item->get_id(),
+                    'product_id'    => $productId,
+                ]);
+            } catch (OverCapacityException $e) {
+                if (function_exists('wc_get_logger')) {
+                    wc_get_logger()->error(
+                        sprintf(
+                            'VenueFlow: Over-capacity on slot %d for order %d. %s',
+                            $slotId,
+                            $orderId,
+                            $e->getMessage()
+                        ),
+                        ['source' => 'venueflow']
+                    );
+                }
+                $order->add_order_note(
+                    sprintf(
+                        __('VenueFlow: Could not reserve slot %d — capacity exceeded. Review manually.', 'venueflow'),
+                        $slotId
+                    )
+                );
+                continue;
+            }
 
             foreach ($uuids as $index => $uuid) {
                 wc_add_order_item_meta($item->get_id(), '_venueflow_ticket_uuid_' . $index, $uuid);

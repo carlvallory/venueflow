@@ -1,0 +1,20 @@
+{
+  "name": "venueflow",
+  "private": true,
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "lint:js": "wp-scripts lint-js",
+    "lint:css": "wp-scripts lint-style"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^28.0"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "^7.0",
+    "@wordpress/components": "^28.0",
+    "@wordpress/element": "^6.0",
+    "@wordpress/i18n": "^5.0",
+    "@wordpress/interactivity": "^6.0"
+  }
+}

@@ -31,12 +31,13 @@ use VenueFlow\Core\Database\SlotRepository;
 use VenueFlow\Core\Database\TicketRepository;
 use VenueFlow\Core\Domain\InventoryProvider;
 use VenueFlow\Core\Domain\SqlInventoryManager;
+use VenueFlow\Core\Bridge\CartHandler;
 use VenueFlow\Core\Bridge\OrderSubscriber;
 use VenueFlow\Core\Bridge\ProductTab;
 use VenueFlow\Core\Rest\CheckinController;
 use VenueFlow\Core\Rest\AvailabilityController;
-use VenueFlow\Core\Admin\ResourceListPage;
-use VenueFlow\Core\Admin\ResourceEditPage;
+use VenueFlow\Core\Rest\AdminSlotController;
+use VenueFlow\Core\Frontend\SlotSelectorRenderer;
 
 function venueflow_boot(): Container
 {
@@ -68,12 +69,19 @@ function venueflow_boot(): Container
         $c->get(InventoryProvider::class),
     ));
 
-    $container->set(ResourceListPage::class, fn (Container $c) => new ResourceListPage(
+    $container->set(AdminSlotController::class, fn (Container $c) => new AdminSlotController(
+        $c->get(SlotRepository::class),
         $c->get(ResourceRepository::class),
     ));
 
-    $container->set(ResourceEditPage::class, fn (Container $c) => new ResourceEditPage(
+    $container->set(CartHandler::class, fn (Container $c) => new CartHandler(
+        $c->get(SlotRepository::class),
         $c->get(ResourceRepository::class),
+    ));
+
+    $container->set(SlotSelectorRenderer::class, fn (Container $c) => new SlotSelectorRenderer(
+        $c->get(ResourceRepository::class),
+        $c->get(SlotRepository::class),
     ));
 
     return $container;
@@ -86,16 +94,15 @@ function venueflow_init(): void
     // Register WC Bridge hooks
     $container->get(OrderSubscriber::class)->register();
     $container->get(ProductTab::class)->register();
+    $container->get(CartHandler::class)->register();
+    $container->get(SlotSelectorRenderer::class)->register();
 
     // Register REST API
     add_action('rest_api_init', function () use ($container) {
         $container->get(CheckinController::class)->register();
         $container->get(AvailabilityController::class)->register();
+        $container->get(AdminSlotController::class)->register();
     });
-
-    // Register Admin pages
-    $container->get(ResourceListPage::class)->register();
-    $container->get(ResourceEditPage::class)->register();
 }
 
 // Declare HPOS compatibility

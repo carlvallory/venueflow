@@ -75,4 +75,37 @@ final class ResourceRepository implements ResourceRepositoryInterface
             )
         );
     }
+
+    public function findByProductId(int $productId): ?object
+    {
+        global $wpdb;
+        $row = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT * FROM {$this->table()} WHERE product_id = %d",
+                $productId
+            )
+        );
+        return $row ?: null;
+    }
+
+    public function insertForProduct(int $productId, string $name): int
+    {
+        global $wpdb;
+        $wpdb->insert($this->table(), [
+            'product_id'  => $productId,
+            'name'        => $name,
+            'slug'        => sanitize_title($name),
+            'status'      => 'active',
+        ]);
+        return (int) $wpdb->insert_id;
+    }
+
+    public function updateConfig(int $resourceId, array $config): void
+    {
+        $allowed = ['selector_type', 'show_availability', 'availability_threshold', 'name', 'status'];
+        $data = array_intersect_key($config, array_flip($allowed));
+        if (!empty($data)) {
+            $this->update($resourceId, $data);
+        }
+    }
 }
